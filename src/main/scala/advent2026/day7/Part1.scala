@@ -13,6 +13,7 @@ object Part1 {
       parseClue(l)
     }).filter(_.isDefined).map(_.get).toList.groupBy(_.id) finally source.close()
 
+    println(points.size)
     println(points("SHOVEL").head.coordinates(points))
   }
 
@@ -33,18 +34,18 @@ object Part1 {
     def coordinates(points: Map[String, List[Location]]): (Int, Int) = this match {
       case At(id, x, y) => (x, y)
       case Offset(id, dx, dy, from) =>
-        println(this)
+//        println(this)
         val (x: Int, y: Int) = points(from).head.coordinates(points)
         val (x1, y1) = (x + dx, y + dy)
-        println(s"After Offset: $x1, $y1")
+//        println(s"After Offset: $x1, $y1")
         (x1, y1)
       case Between(id, first, second) =>
-        println(this)
+//        println(this)
         val (x1, y1) = points(first).head.coordinates(points)
         val (x2, y2) = points(second).head.coordinates(points)
-        println(s"First $x1, $y1, Second $x2, $y2")
+//        println(s"First $x1, $y1, Second $x2, $y2")
         val (x, y) = ((x1 + x2) / 2, (y1 + y2) / 2)
-        println(s"After Between: $x1, $y1")
+//        println(s"After Between: $x1, $y1")
         (x, y)
     }
   }
@@ -62,7 +63,7 @@ object Part1 {
     case BetweenPattern(p, a, b) =>
       Some(Between(p, a, b))
     case _ =>
-      println(line)
+//      println(line)
       None
   }
 }
