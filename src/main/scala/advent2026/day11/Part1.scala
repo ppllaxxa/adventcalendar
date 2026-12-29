@@ -13,7 +13,7 @@ object Part1 {
       parse(l)
     }).filter(_.isDefined).map(_.get).toList finally source.close()
 
-    println(instructions.foldLeft(15L)((acc, instruction) => {
+    println(instructions.foldLeft(2026L)((acc, instruction) => {
       instruction.apply(acc)
     }))
   }
