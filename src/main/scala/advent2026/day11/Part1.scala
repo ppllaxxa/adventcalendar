@@ -13,7 +13,7 @@ object Part1 {
       parse(l)
     }).filter(_.isDefined).map(_.get).toList finally source.close()
 
-    println(instructions.foldLeft(2026L)((acc, instruction) => {
+    println(instructions.foldLeft(417L)((acc, instruction) => {
       instruction.apply(acc)
     }))
   }
@@ -24,36 +24,34 @@ object Part1 {
   val minusAcc: Regex =
     """^acc = (-?\d+) - acc(?: if acc ([<>]) (-?\d+))?$""".r
 
-  sealed trait Instruction(condition: (Long => Boolean) | Null) {
+  sealed trait Instruction(condition: Option[Long => Boolean]) {
     def apply(acc: Long): Long =
-      if (condition(acc))
-        calc(acc)
-      else acc
+      if (condition.forall(_(acc))) calc(acc) else acc
 
     def calc(acc: Long): Long
   }
-  final case class AccPlus(appender: Long, condition: Long => Boolean) extends Instruction(condition) {
+  final case class AccPlus(appender: Long, condition: Option[Long => Boolean]) extends Instruction(condition) {
     override def calc(acc: Long): Long = acc + appender
   }
 
-  final case class MinusAcc(minuend: Long, condition: Long => Boolean) extends Instruction(condition) {
+  final case class MinusAcc(minuend: Long, condition: Option[Long => Boolean]) extends Instruction(condition) {
     override def calc(acc: Long): Long = minuend - acc
   }
 
   def parse(line: String): Option[Instruction] = line match {
     case accPlus(appender, oper, digit) =>
-      val condition: Long => Boolean = getCondition(oper, digit)
+      val condition = getCondition(oper, digit)
       Some(AccPlus(appender.toLong, condition))
     case minusAcc(minuend, oper, digit) =>
-      val condition: Long => Boolean = getCondition(oper, digit)
+      val condition = getCondition(oper, digit)
       Some(MinusAcc(minuend.toLong, condition))
   }
 
-  private def getCondition(oper: String | Null, digit: String | Null) = {
-    val condition: Long => Boolean = oper match {
-      case ">" => _ > digit.toLong
-      case "<" => _ < digit.toLong
-      case _ => _ => true
+  private def getCondition(oper: String | Null, digit: String | Null): Option[Long => Boolean] = {
+    val condition: Option[Long => Boolean] = oper match {
+      case ">" => Some(_ > digit.toLong)
+      case "<" => Some(_ < digit.toLong)
+      case _ => None
     }
     condition
   }
