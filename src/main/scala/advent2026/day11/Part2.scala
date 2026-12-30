@@ -49,7 +49,7 @@ object Part2 {
       else {
         val trueInterval = condTrue.intersect(prevAcc)
         val falseInterval = condFalse.intersect(acc)
-        List(trueInterval, falseInterval).filterNot(_.isEmpty)
+        List(trueInterval, falseInterval).filter(i => !i.isEmpty && i.isGood)
       }
     }
 
@@ -62,6 +62,11 @@ object Part2 {
     def length: Long = (left, right) match {
       case (Some(l), Some(r)) if l <= r => r - l + 1
       case _                            => 0L
+    }
+
+    def isGood: Boolean = (left, right) match {
+      case (Some(l), Some(r)) if l <= r => true
+      case _ => false
     }
   }
 
